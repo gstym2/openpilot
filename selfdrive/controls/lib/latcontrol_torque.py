@@ -130,7 +130,7 @@ class LatControlTorque(LatControl):
     self.update_limits()
 
       # TOP lane centering：與模型側向加速度計畫的偏移（controlsd 會寫入）
-      self.plan_lat_accel_offset = 0.0
+    self.plan_lat_accel_offset = 0.0
 
     self.update_limits()
 
