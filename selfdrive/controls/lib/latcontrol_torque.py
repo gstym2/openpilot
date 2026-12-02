@@ -129,6 +129,11 @@ class LatControlTorque(LatControl):
       self.past_future_len = len(self.past_times) + len(self.nn_future_times)
     self.update_limits()
 
+      # TOP lane centering：與模型側向加速度計畫的偏移（controlsd 會寫入）
+      self.plan_lat_accel_offset = 0.0
+
+    self.update_limits()
+
   def update_lateral_lag(self, lag):
     self.desired_lat_jerk_time = max(0.01, lag) + LATERAL_LAG_MOD
 
