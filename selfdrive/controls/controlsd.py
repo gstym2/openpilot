@@ -12,6 +12,7 @@ from openpilot.common.swaglog import cloudlog
 from opendbc.car.car_helpers import interfaces
 from opendbc.car.vehicle_model import VehicleModel
 from openpilot.selfdrive.controls.lib.drive_helpers import clip_curvature
+from openpilot.selfdrive.controls.lib.lane_centering import LaneCentering
 from openpilot.selfdrive.controls.lib.latcontrol import LatControl
 from openpilot.selfdrive.controls.lib.latcontrol_pid import LatControlPID
 from openpilot.selfdrive.controls.lib.latcontrol_angle import LatControlAngle, STEER_ANGLE_SATURATION_THRESHOLD
@@ -60,6 +61,10 @@ class Controls:
 
     self.dp_atl = self.params.get_bool("dp_atl")
     self.alka_active = False
+
+    # TOP: lane centering（設定裡 LaneCentering 開關）
+    self.lane_centering_enabled = self.params.get_bool("LaneCentering")
+    self.lane_centering = LaneCentering()
 
   def update(self):
     self.sm.update(15)
@@ -125,6 +130,26 @@ class Controls:
     # Steering PID loop and lateral MPC
     # Reset desired curvature to current to avoid violating the limits on engage
     new_desired_curvature = model_v2.action.desiredCurvature if CC.latActive else self.curvature
+
+    # TOP lane centering: 把模型路線往車道中心拉一點
+    lat_delay = self.sm['liveDelay'].lateralDelay if self.sm.all_checks(['liveDelay']) else 0.0
+    lane_centering = self.lane_centering.update(
+        self.lane_centering_enabled and CC.latActive,
+        model_v2,
+        self.sm.updated['modelV2'],
+        CS.vEgo,
+        CS.steeringPressed,
+        self.curvature,
+        model_v2.action.desiredCurvature,
+        lat_delay,
+    )
+    if CC.latActive:
+      new_desired_curvature += lane_centering
+
+    # NNFF / torque：讓模型側向加速度計畫跟著同一偏移（沒有此屬性也不應炸，見下方選做）
+    if isinstance(self.LaC, LatControlTorque):
+      self.LaC.plan_lat_accel_offset = (lane_centering * CS.vEgo ** 2) if CC.latActive else 0.0
+
     self.desired_curvature, curvature_limited = clip_curvature(CS.vEgo, self.desired_curvature, new_desired_curvature, lp.roll)
 
     actuators.curvature = self.desired_curvature
