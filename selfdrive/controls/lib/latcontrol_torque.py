@@ -127,11 +127,9 @@ class LatControlTorque(LatControl):
       self.lateral_accel_desired_deque = deque(maxlen=history_check_frames[0])
       self.roll_deque = deque(maxlen=history_check_frames[0])
       self.past_future_len = len(self.past_times) + len(self.nn_future_times)
-    self.update_limits()
 
       # TOP lane centering：與模型側向加速度計畫的偏移（controlsd 會寫入）
     self.plan_lat_accel_offset = 0.0
-
     self.update_limits()
 
   def update_lateral_lag(self, lag):
