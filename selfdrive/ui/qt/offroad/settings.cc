@@ -716,6 +716,12 @@ TimpilotPanel::TimpilotPanel(QWidget* parent) : QWidget(parent) {
                                   "../assets/icons/road.png",
                                   this));
 
+  toggles.append(new ParamControl("LaneCentering",
+                                  tr("Lane Centering"),
+                                  tr("Steer the driving model's plan part of the way back toward the lane center when lane lines are visible. Mainly active above about 45-60 km/h."),
+                                  "../assets/icons/lane.png",
+                                  this));
+
   toggles.append(new ParamControl("NudgelessLaneChange",
                                   tr("Blinker Lane Change"),
                                   tr("Change lanes without the need to nudge the steering wheel first.\nDisabled: Need to nudge the steering wheel to change lanes.\nEnabled: Nudgeless.\nSpeed limit: Normal mode: above 20mph, Enabled Lateral Controls Always On: above 35mph."),
