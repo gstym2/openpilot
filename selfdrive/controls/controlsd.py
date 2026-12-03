@@ -131,6 +131,13 @@ class Controls:
     # Reset desired curvature to current to avoid violating the limits on engage
     new_desired_curvature = model_v2.action.desiredCurvature if CC.latActive else self.curvature
 
+    # 每次重讀設定開關
+    self.lane_centering_enabled = self.params.get_bool("LaneCentering")
+
+    lat_delay = self.sm['liveDelay'].lateralDelay if self.sm.all_checks(['liveDelay']) else 0.0
+    lane_centering = self.lane_centering.update(
+        self.lane_centering_enabled and CC.latActive,
+
     # TOP lane centering: 把模型路線往車道中心拉一點
     lat_delay = self.sm['liveDelay'].lateralDelay if self.sm.all_checks(['liveDelay']) else 0.0
     lane_centering = self.lane_centering.update(
