@@ -134,11 +134,7 @@ class Controls:
     # 每次重讀設定開關
     self.lane_centering_enabled = self.params.get_bool("LaneCentering")
 
-    lat_delay = self.sm['liveDelay'].lateralDelay if self.sm.all_checks(['liveDelay']) else 0.0
-    lane_centering = self.lane_centering.update(
-        self.lane_centering_enabled and CC.latActive,
-
-    # TOP lane centering: 把模型路線往車道中心拉一點
+# TOP lane centering: 把模型路線往車道中心拉一點
     lat_delay = self.sm['liveDelay'].lateralDelay if self.sm.all_checks(['liveDelay']) else 0.0
     lane_centering = self.lane_centering.update(
         self.lane_centering_enabled and CC.latActive,
@@ -153,7 +149,6 @@ class Controls:
     if CC.latActive:
       new_desired_curvature += lane_centering
 
-    # NNFF / torque：讓模型側向加速度計畫跟著同一偏移（沒有此屬性也不應炸，見下方選做）
     if isinstance(self.LaC, LatControlTorque):
       self.LaC.plan_lat_accel_offset = (lane_centering * CS.vEgo ** 2) if CC.latActive else 0.0
 
