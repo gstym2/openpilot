@@ -85,8 +85,8 @@ from openpilot.common.realtime import DT_CTRL, DT_MDL
 
 LaneChangeState = log.LaneChangeState
 
-LOOKAHEAD_T = 2.0      # s
-LOOKAHEAD_MIN = 15.0   # m
+LOOKAHEAD_T = 1.6      # s
+LOOKAHEAD_MIN = 10.0   # m
 LOOKAHEAD_MAX = 50.0   # m
 WEIGHT = 1.0           # share of the offset beyond the deadband corrected at once
 DEADBAND = 0.0         # m
