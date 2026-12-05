@@ -722,6 +722,12 @@ TimpilotPanel::TimpilotPanel(QWidget* parent) : QWidget(parent) {
                                   "../assets/icons/lane.png",
                                   this));
 
+    toggles.append(new ParamControl("DisableLateralLagLearning",
+                                  tr("Disable Steering Delay Learning"),
+                                  tr("Use the fixed default steering delay instead of learning it while driving. Helps if the wheel wobbles or learned delay becomes too long. Recommended with Lane Centering and NNFF."),
+                                  "../assets/icons/road.png",
+                                  this));
+  
   toggles.append(new ParamControl("NudgelessLaneChange",
                                   tr("Blinker Lane Change"),
                                   tr("Change lanes without the need to nudge the steering wheel first.\nDisabled: Need to nudge the steering wheel to change lanes.\nEnabled: Nudgeless.\nSpeed limit: Normal mode: above 20mph, Enabled Lateral Controls Always On: above 35mph."),
