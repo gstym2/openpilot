@@ -159,6 +159,7 @@ class LateralLagEstimator:
                min_vego: float = MIN_VEGO, min_yr: float = MIN_ABS_YAW_RATE, min_ncc: float = MIN_NCC,
                max_lat_accel: float = MAX_LAT_ACCEL, max_lat_accel_diff: float = MAX_LAT_ACCEL_DIFF, min_confidence: float = MIN_CONFIDENCE):
     self.dt = dt
+    self.learning_enabled = learning_enabled  # False：固定用 initial_lag，不更新學習
     self.window_sec = window_sec
     self.okay_window_sec = okay_window_sec
     self.min_recovery_buffer_sec = min_recovery_buffer_sec
@@ -288,6 +289,9 @@ class LateralLagEstimator:
     self.points.update(self.t, la_desired, la_actual_pose, okay)
 
   def update_estimate(self):
+    if not self.learning_enabled:
+      return
+
     if not self.points_enough():
       return
 
@@ -369,8 +373,14 @@ def main():
   params = Params()
   CP = messaging.log_from_bytes(params.get("CarParams", block=True), car.CarParams)
 
-  lag_learner = LateralLagEstimator(CP, 1. / SERVICE_LIST['livePose'].frequency)
-  if (initial_lag_params := retrieve_initial_lag(params, CP)) is not None:
+  # TOP: 關閉轉向延遲學習；NNFF 開啟時也關閉（固定延遲較穩）
+  nnff = params.get_bool("NNFF")
+  learning_enabled = (not params.get_bool("DisableLateralLagLearning")) and (not nnff)
+  lag_learner = LateralLagEstimator(CP, 1. / SERVICE_LIST['livePose'].frequency,
+                                    learning_enabled=learning_enabled)
+  if not learning_enabled:
+    cloudlog.info("DisableLateralLagLearning or NNFF: using fixed initial lag")
+  elif (initial_lag_params := retrieve_initial_lag(params, CP)) is not None:
     lag, valid_blocks = initial_lag_params
     lag_learner.reset(lag, valid_blocks)
 
