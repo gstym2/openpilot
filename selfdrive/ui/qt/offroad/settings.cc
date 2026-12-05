@@ -732,7 +732,7 @@ TimpilotPanel::TimpilotPanel(QWidget* parent) : QWidget(parent) {
                                   "../assets/icons/lane.png",
                                   this));
 
-    toggles.append(new ParamControl("DisableLateralLagLearning",
+  toggles.append(new ParamControl("DisableLateralLagLearning",
                                   tr("Disable Steering Delay Learning"),
                                   tr("Use the fixed default steering delay instead of learning it while driving. Helps if the wheel wobbles or learned delay becomes too long. Recommended with Lane Centering and NNFF."),
                                   "../assets/icons/road.png",
