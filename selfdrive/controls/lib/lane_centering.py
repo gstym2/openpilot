@@ -89,11 +89,11 @@ LOOKAHEAD_T = 1.6      # s
 LOOKAHEAD_MIN = 10.0   # m
 LOOKAHEAD_MAX = 50.0   # m
 WEIGHT = 1.0           # share of the offset beyond the deadband corrected at once
-DEADBAND = 0.0         # m
-INTEGRAL_T = 4.0       # s
-LEAK_T = 8.0           # s
-MAX_LAT_ACCEL = 0.5    # m/s^2
-MAX_LAT_JERK = 0.5     # m/s^3
+DEADBAND = 0.02         # m
+INTEGRAL_T = 3.0       # s
+LEAK_T = 10.0           # s
+MAX_LAT_ACCEL = 0.55    # m/s^2
+MAX_LAT_JERK = 0.4     # m/s^3
 PROB_BP, PROB_V = [0.5, 0.8], [0.0, 1.0]
 WIDTH_BP, WIDTH_V = [2.2, 2.5, 4.3, 4.6], [0.0, 1.0, 1.0, 0.0]  # both lines clear but this far apart: no centring
 SPEED_BP, SPEED_V = [2.8, 5.55], [0.0, 1.0]   # 10 -> 20 km/h: not in alleys and slow streets
@@ -111,7 +111,7 @@ EDGE_MARGIN = 0.1      # m, plus the road edge's std
 EDGE_STD_MAX = 0.3     # m: road edges the model is less sure of are ignored
 EDGE_FACTORS = (1.0, 0.75, 0.5, 0.25)
 HISTORY = 150          # commands kept, at DT_CTRL (1.5 s)
-PROPORTIONAL_TC = 1.0  # s: the proportional part follows the offset this slowly
+PROPORTIONAL_TC = 1.2  # s: the proportional part follows the offset this slowly
 
 
 class LaneCentering:
