@@ -80,7 +80,7 @@ from collections import deque
 
 import numpy as np
 
-from openpilot.cereal import log
+from cereal import log
 from openpilot.common.realtime import DT_CTRL, DT_MDL
 
 LaneChangeState = log.LaneChangeState
