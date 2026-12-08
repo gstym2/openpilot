@@ -86,7 +86,7 @@ from openpilot.common.realtime import DT_CTRL, DT_MDL
 LaneChangeState = log.LaneChangeState
 
 LOOKAHEAD_T = 1.5      # s
-LOOKAHEAD_MIN = 10.0   # m
+LOOKAHEAD_MIN = 15.0   # m
 LOOKAHEAD_MAX = 50.0   # m
 WEIGHT = 1.0           # share of the offset beyond the deadband corrected at once
 DEADBAND = 0.0         # m
@@ -96,7 +96,7 @@ MAX_LAT_ACCEL = 0.5    # m/s^2
 MAX_LAT_JERK = 0.5     # m/s^3
 PROB_BP, PROB_V = [0.5, 0.8], [0.0, 1.0]
 WIDTH_BP, WIDTH_V = [2.2, 2.5, 4.3, 4.6], [0.0, 1.0, 1.0, 0.0]  # both lines clear but this far apart: no centring
-SPEED_BP, SPEED_V = [0.1, 0.2], [0.0, 1.0]   # 35 -> 50 km/h: not in alleys and slow streets
+SPEED_BP, SPEED_V = [8.3, 13.9], [0.0, 1.0]   # 30 -> 50 km/h: not in alleys and slow streets
 STD_BP, STD_V = [0.2, 0.3], [1.0, 0.0]         # lane line std (m): unsure lines count less
 NARROW_BP, NARROW_V = [2.6, 2.8], [0.0, 1.0]   # learned lane width (m): narrow street lanes are left to the model
 LANE_WIDTH_INIT = 3.2  # m
