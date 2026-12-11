@@ -693,14 +693,7 @@ TimpilotPanel::TimpilotPanel(QWidget* parent) : QWidget(parent) {
                                   this);
   toggles.append(nnff_toggle);
 
-  // 開啟 NNFF 時：自動關閉轉向延遲學習，並清掉已學習的延遲
-  QObject::connect(nnff_toggle, &ParamControl::toggleFlipped, [=](bool state) {
-    if (state) {
-      Params().putBool("DisableLateralLagLearning", true);
-      Params().remove("LiveDelay");
-      Params().putBool("OnroadCycleRequested", true);
-    }
-  });
+
 
   toggles.append(new ParamControl("topsng",
                                   tr("Stop And Go"),
