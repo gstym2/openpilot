@@ -375,8 +375,7 @@ def main():
   CP = messaging.log_from_bytes(params.get("CarParams", block=True), car.CarParams)
 
   # TOP: 關閉轉向延遲學習；NNFF 開啟時也關閉（固定延遲較穩）
-  nnff = params.get_bool("NNFF")
-  learning_enabled = (not params.get_bool("DisableLateralLagLearning")) and (not nnff)
+  learning_enabled = (not params.get_bool("DisableLateralLagLearning"))
   lag_learner = LateralLagEstimator(CP, 1. / SERVICE_LIST['livePose'].frequency,
                                     learning_enabled=learning_enabled)
   if not learning_enabled:
