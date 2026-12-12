@@ -77,11 +77,11 @@ LEAD_FALLBACK_RANGE = [2.0, 3.0]
 
 def get_jerk_factor(personality=log.LongitudinalPersonality.standard):
   if personality==log.LongitudinalPersonality.relaxed:
-    return 1.5
+    return 1.0
   elif personality==log.LongitudinalPersonality.standard:
     return 1.0
   elif personality==log.LongitudinalPersonality.aggressive:
-    return 0.45
+    return 0.6
   else:
     raise NotImplementedError("Longitudinal personality not supported")
 
@@ -100,14 +100,14 @@ def get_T_FOLLOW(personality=log.LongitudinalPersonality.standard):
 def get_dynamic_follow(v_ego, personality=log.LongitudinalPersonality.standard):
   # The Dynamic follow function is adjusted by Marc(cgw1968-5779)
   if personality==log.LongitudinalPersonality.relaxed:
-    x_vel =  [0.,  6,   10., 10.01, 15., 27.7]
-    y_dist = [1.7, 1.7, 1.9,  2.0,  2.1,  2.2]
+    x_vel =  [0.,  6,   10., 10.01, 19.4, 27.7]
+    y_dist = [1.7, 1.7, 1.9,  2.0,  2.1,  2.25]
   elif personality==log.LongitudinalPersonality.standard:
-    x_vel =  [0.,  6,   10., 10.01, 15., 27.7]
-    y_dist = [1.3, 1.4, 1.4,  1.45, 1.45, 1.5]
+    x_vel =  [0.,  6,   10., 10.01, 19.4, 27.7]
+    y_dist = [1.3, 1.4, 1.4,  1.45, 1.65, 2.0]
   elif personality==log.LongitudinalPersonality.aggressive:
-    x_vel =  [0.,  6,   10., 10.01, 15., 27.7]
-    y_dist = [1.0, 1.2, 1.1, 1.15, 1.15,  1.2]
+    x_vel =  [0.,  6,   10., 19.4, 27.7]
+    y_dist = [1.1, 1.15, 1.25, 1.45, 1.7]
   else:
     raise NotImplementedError("Dynamic Follow personality not supported")
   return np.interp(v_ego, x_vel, y_dist)
