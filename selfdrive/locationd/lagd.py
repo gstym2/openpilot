@@ -369,13 +369,8 @@ def main():
   params = Params()
   CP = messaging.log_from_bytes(params.get("CarParams", block=True), car.CarParams)
 
-  # TOP: 關閉轉向延遲學習；NNFF 開啟時也關閉（固定延遲較穩）
-  learning_enabled = (not params.get_bool("DisableLateralLagLearning"))
-  lag_learner = LateralLagEstimator(CP, 1. / SERVICE_LIST['livePose'].frequency,
-                                    learning_enabled=learning_enabled)
-  if not learning_enabled:
-    cloudlog.info("DisableLateralLagLearning or NNFF: using fixed initial lag")
-  elif (initial_lag_params := retrieve_initial_lag(params, CP)) is not None:
+  lag_learner = LateralLagEstimator(CP, 1. / SERVICE_LIST['livePose'].frequency)
+  if (initial_lag_params := retrieve_initial_lag(params, CP)) is not None:
     lag, valid_blocks = initial_lag_params
     lag_learner.reset(lag, valid_blocks)
 
