@@ -288,9 +288,6 @@ class LateralLagEstimator:
     self.points.update(self.t, la_desired, la_actual_pose, okay)
 
   def update_estimate(self):
-    if not self.learning_enabled:
-      return
-
     if not self.points_enough():
       return
 
