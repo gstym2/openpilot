@@ -686,14 +686,11 @@ TimpilotPanel::TimpilotPanel(QWidget* parent) : QWidget(parent) {
                                   "../assets/icons/road.png",
                                   this));
 
-  auto nnff_toggle = new ParamControl("NNFF",
+  toggles.append(new ParamControl("NNFF",
                                   tr("NNFF Torque Control"),
                                   tr("Use Twilsonco's Neural Network Feedforward torque system for more precise lateral control."),
                                   "../assets/icons/road.png",
-                                  this);
-  toggles.append(nnff_toggle);
-
-
+                                  this));
 
   toggles.append(new ParamControl("topsng",
                                   tr("Stop And Go"),
@@ -723,12 +720,6 @@ TimpilotPanel::TimpilotPanel(QWidget* parent) : QWidget(parent) {
                                   tr("Lane Centering"),
                                   tr("Steer the driving model's plan part of the way back toward the lane center when lane lines are visible. Mainly active above about 45-60 km/h."),
                                   "../assets/icons/lane.png",
-                                  this));
-
-  toggles.append(new ParamControl("DisableLateralLagLearning",
-                                  tr("Disable Steering Delay Learning"),
-                                  tr("Use the fixed default steering delay instead of learning it while driving. Helps if the wheel wobbles or learned delay becomes too long. Recommended with Lane Centering and NNFF."),
-                                  "../assets/icons/road.png",
                                   this));
   
   toggles.append(new ParamControl("NudgelessLaneChange",
