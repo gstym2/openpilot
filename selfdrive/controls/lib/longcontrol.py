@@ -9,6 +9,7 @@ from openpilot.common.params import Params
 CONTROL_N_T_IDX = ModelConstants.T_IDXS[:CONTROL_N]
 
 LongCtrlState = car.CarControl.Actuators.LongControlState
+STANDSTILL_DECEL_RATE = 1.0  # m/s^2/s: at standstill, firm up the hold at least this fast
 
 
 def long_control_state_trans(CP, active, long_control_state, v_ego,
@@ -82,7 +83,8 @@ class LongControl:
       output_accel = self.last_output_accel
       if output_accel > self.CP.stopAccel:
         output_accel = min(output_accel, 0.0)
-        output_accel -= self.CP.stoppingDecelRate * DT_CTRL
+        rate = max(self.CP.stoppingDecelRate, STANDSTILL_DECEL_RATE) if CS.standstill else self.CP.stoppingDecelRate
+        output_accel -= rate * DT_CTRL
       self.reset()
 
     elif self.long_control_state == LongCtrlState.starting:
