@@ -43,7 +43,15 @@ J_EGO_COST = 5.0
 A_CHANGE_COST = 200.
 DANGER_ZONE_COST = 100.
 CRASH_DISTANCE = .25
-LEAD_DANGER_FACTOR = 0.85
+LEAD_DANGER_FACTOR = 0.9
+# TOP: closer than the comfort distance, less weight on changing the accel from the last plan (A_CHANGE_COST)
+CLOSE_RELIEF_BP = [0.7, 1.0]
+CLOSE_RELIEF_V = [0.1, 1.0]
+# TOP: CLOSE_RELIEF and LEAD_DANGER_FACTOR go back toward upstream's while the lead isn't closing or braking
+LEAD_EASE_T = 1.0
+LEAD_EASE_VREL_BP = [-1.0, 0.0]
+LEAD_EASE_ALEAD_BP = [-1.0, -0.3]
+UPSTREAM_LEAD_DANGER_FACTOR = 0.75
 LIMIT_COST = 1e6
 ACADOS_SOLVER_TYPE = 'SQP_RTI'
 
@@ -137,6 +145,16 @@ def desired_follow_distance(v_ego, v_lead, t_follow=None, stop_distance=None):
     stop_distance = get_STOP_DISTANCE()
   return get_safe_obstacle_distance(v_ego, t_follow, stop_distance) - get_stopped_equivalence_factor(v_lead, v_ego)
 
+
+def get_close_relief(x_obstacle, desired_distance):
+  ratio = x_obstacle / max(desired_distance, 1e-3)
+  return float(np.interp(ratio, CLOSE_RELIEF_BP, CLOSE_RELIEF_V))
+
+def get_lead_ease(radar_lead, v_ego):
+  if radar_lead is None or not radar_lead.present:
+    return 0.0
+  v_rel = radar_lead.vLead + LEAD_EASE_T * radar_lead.aLeadK - v_ego
+  return float(np.interp(v_rel, LEAD_EASE_VREL_BP, [0.0, 1.0]) * np.interp(radar_lead.aLeadK, LEAD_EASE_ALEAD_BP, [0.0, 1.0]))
 
 def gen_long_model():
   model = AcadosModel()
@@ -347,6 +365,8 @@ class LongitudinalMpc:
     else:
       raise NotImplementedError(f'Planner mode {self.mode} not recognized in planner cost set')
     self.set_cost_weights(cost_weights, constraint_cost_weights)
+    self.cost_weights, self.constraint_cost_weights = cost_weights, constraint_cost_weights
+    self.close_relief = 1.0
 
   def set_cur_state(self, v, a):
     v_prev = self.x0[1]
@@ -418,7 +438,16 @@ class LongitudinalMpc:
 
     # Update in ACC mode or ACC/e2e blend
     if self.mode == 'acc':
-      self.params[:,5] = LEAD_DANGER_FACTOR
+      lead_obstacles = np.column_stack([lead_0_obstacle, lead_1_obstacle])
+      lead_ease = get_lead_ease(radarstate.leadOne if np.argmin(lead_obstacles[0]) == 0 else radarstate.leadTwo, v_ego)
+      relief = get_close_relief(np.min(lead_obstacles[0]), get_safe_obstacle_distance(v_ego, t_follow, stop_distance))
+      relief += lead_ease * (1.0 - relief)
+      if relief != self.close_relief:
+        weights = list(self.cost_weights)
+        weights[4] *= relief
+        self.set_cost_weights(weights, self.constraint_cost_weights)
+        self.close_relief = relief
+      self.params[:,5] = LEAD_DANGER_FACTOR + lead_ease * (UPSTREAM_LEAD_DANGER_FACTOR - LEAD_DANGER_FACTOR)
 
       # Fake an obstacle for cruise, this ensures smooth acceleration to set speed
       # when the leads are no factor.
