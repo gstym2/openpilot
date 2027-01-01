@@ -44,6 +44,9 @@ A_CHANGE_COST = 200.
 DANGER_ZONE_COST = 100.
 CRASH_DISTANCE = .25
 LEAD_DANGER_FACTOR = 0.9
+DOWNHILL_FOLLOW_BP = [0.03, 0.05]  # sin(grade) on uncorrected pitch; TOP1002 uses [0.055, 0.075] on pitch-offset-corrected pitch
+DOWNHILL_FOLLOW_TIME = 0.5
+DOWNHILL_FOLLOW_RATE = 0.2
 LIMIT_COST = 1e6
 ACADOS_SOLVER_TYPE = 'SQP_RTI'
 
@@ -307,6 +310,7 @@ class LongitudinalMpc:
     self.time_linearization = 0.0
     self.time_integrator = 0.0
     self.x0 = np.zeros(X_DIM)
+    self.downhill_follow = None
     self.set_weights()
 
   def set_cost_weights(self, cost_weights, constraint_cost_weights):
@@ -392,10 +396,15 @@ class LongitudinalMpc:
     v_ego = self.x0[1]
     t_follow = get_T_FOLLOW(personality) if not dynamic_follow else get_dynamic_follow(v_ego, personality)
     stop_distance = get_STOP_DISTANCE(personality)
-    self.downhill = np.sin(pitch_rad) < -0.04
-
-    if self.downhill:
-      t_follow += 0.5
+    grade = float(-np.sin(pitch_rad)) if np.isfinite(pitch_rad) else 0.0
+    self.downhill = grade > 0.04
+    target = DOWNHILL_FOLLOW_TIME * float(np.interp(grade, DOWNHILL_FOLLOW_BP, [0.0, 1.0]))
+    if self.downhill_follow is None:
+      self.downhill_follow = target
+    else:
+      step = DOWNHILL_FOLLOW_RATE * 0.05
+      self.downhill_follow = float(np.clip(target, self.downhill_follow - step, self.downhill_follow + step))
+    t_follow += self.downhill_follow
 
     if Params().get_bool("ToyotaTune") and not (self.CP.flags & ToyotaFlags.SMART_DSU):
       stop_distance += 0.5
